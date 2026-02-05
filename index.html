@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Thai GPA Calculator (CumNuanGrade)</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#e8f4fc;
+  margin:0;
+}
+
+header{
+  background:#64b5f6;
+  color:white;
+  padding:20px;
+  text-align:center;
+  font-size:24px;
+  font-weight:bold;
+}
+
+.container{
+  max-width:1100px;
+  margin:30px auto;
+  background:white;
+  padding:30px;
+  border-radius:12px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+select,button{
+  width:100%;
+  padding:10px;
+  margin:12px 0;
+  font-size:15px;
+  border:1px solid #ccc;
+  border-radius:6px;
+}
+
+button{
+  background:#42a5f5;
+  color:white;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#1e88e5;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:15px;
+}
+
+th,td{
+  border:1px solid #90caf9;
+  padding:10px;
+  text-align:center;
+}
+
+th{
+  background:#bbdefb;
+}
+
+#result{
+  margin-top:20px;
+  text-align:center;
+  font-size:22px;
+  color:#1565c0;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>Thai GPA Calculator (CumNuanGrade)</header>
+
+<div class="container">
+
+<label>Select Program</label>
+
+<select id="programSelect" onchange="loadSubjects()">
+  <option value="">-- Select Program --</option>
+  <option value="sci">Science - Math</option>
+  <option value="jp">Arts - Japanese</option>
+  <option value="fr">Arts - French</option>
+  <option value="math">Arts - Math</option>
+</select>
+
+<table>
+<thead>
+<tr>
+  <th>Subject</th>
+  <th>Credit</th>
+  <th>Grade</th>
+</tr>
+</thead>
+
+<tbody id="subjectBody"></tbody>
+</table>
+
+<button onclick="calculateGPA()">Calculate GPA</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+// Grade System
+const grades = ["4","3.5","3","2.5","2","1.5","1","0"];
+
+// Subjects by Program
+const programs = {
+
+  // Science - Math
+  sci:[
+    {name:"Thai Language",credit:2},
+    {name:"Mathematics",credit:4},
+    {name:"Physics",credit:3},
+    {name:"Chemistry",credit:3},
+    {name:"Biology",credit:3},
+    {name:"English",credit:3},
+    {name:"Computer Science",credit:2},
+    {name:"Social Studies",credit:2},
+    {name:"Health & PE",credit:1},
+    {name:"Project / Research",credit:2}
+  ],
+
+  // Arts - Japanese
+  jp:[
+    {name:"Thai Language",credit:3},
+    {name:"English",credit:3},
+    {name:"Japanese Language",credit:4},
+    {name:"Japanese Culture",credit:2},
+    {name:"Physics (Basic)",credit:2},
+    {name:"Social Studies",credit:2},
+    {name:"History",credit:2},
+    {name:"Computer",credit:2},
+    {name:"Health & PE",credit:1}
+  ],
+
+  // Arts - French
+  fr:[
+    {name:"Thai Language",credit:3},
+    {name:"English",credit:3},
+    {name:"French Language",credit:4},
+    {name:"French Culture",credit:2},
+    {name:"Physics (Basic)",credit:2},
+    {name:"Social Studies",credit:2},
+    {name:"History",credit:2},
+    {name:"Computer",credit:2},
+    {name:"Health & PE",credit:1}
+  ],
+
+  // Arts - Math
+  math:[
+    {name:"Thai Language",credit:3},
+    {name:"Mathematics",credit:4},
+    {name:"Additional Mathematics",credit:3},
+    {name:"Physics (Basic)",credit:2},
+    {name:"Economics",credit:2},
+    {name:"Accounting",credit:3},
+    {name:"English",credit:3},
+    {name:"Computer",credit:2},
+    {name:"Health & PE",credit:1}
+  ]
+
+};
+
+// Load Subjects
+function loadSubjects(){
+
+  const program = document.getElementById("programSelect").value;
+  const tbody = document.getElementById("subjectBody");
+
+  tbody.innerHTML = "";
+  document.getElementById("result").innerText = "";
+
+  if(!program) return;
+
+  programs[program].forEach(sub=>{
+
+    let options = `<option value=""></option>`;
+
+    grades.forEach(g=>{
+      options += `<option>${g}</option>`;
+    });
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${sub.name}</td>
+        <td>${sub.credit}</td>
+        <td>
+          <select class="grade">
+            ${options}
+          </select>
+        </td>
+      </tr>
+    `;
+  });
+
+}
+
+// Calculate GPA
+function calculateGPA(){
+
+  const rows = document.querySelectorAll("#subjectBody tr");
+
+  if(rows.length===0){
+    alert("Please select program first.");
+    return;
+  }
+
+  let totalPoints = 0;
+  let totalCredits = 0;
+
+  for(let r of rows){
+
+    const credit = Number(r.children[1].innerText);
+    const grade = r.querySelector(".grade").value;
+
+    if(!grade){
+      alert("Please select all grades.");
+      return;
+    }
+
+    totalPoints += Number(grade)*credit;
+    totalCredits += credit;
+  }
+
+  const gpa = (totalPoints/totalCredits).toFixed(2);
+
+  document.getElementById("result").innerText =
+    "Your GPA is: " + gpa;
+
+}
+
+</script>
+
+</body>
+</html>
